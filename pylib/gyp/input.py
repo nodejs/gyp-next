@@ -185,12 +185,17 @@ def CheckedEval(file_contents):
     return CheckNode(c2.value, [])
 
 
+def _IsStrConstant(node):
+    # ast.Str was removed in Python 3.14; it matched a string ast.Constant.
+    return isinstance(node, ast.Constant) and isinstance(node.value, str)
+
+
 def CheckNode(node, keypath):
     if isinstance(node, ast.Dict):
         dict = {}
         for key, value in zip(node.keys, node.values):
-            assert isinstance(key, ast.Str)
-            key = key.s
+            assert _IsStrConstant(key)
+            key = key.value
             if key in dict:
                 raise GypError(
                     "Key '"
@@ -212,8 +217,8 @@ def CheckNode(node, keypath):
             kp.append(repr(index))
             children.append(CheckNode(child, kp))
         return children
-    elif isinstance(node, ast.Str):
-        return node.s
+    elif _IsStrConstant(node):
+        return node.value
     else:
         raise TypeError(
             "Unknown AST node at key path '" + ".".join(keypath) + "': " + repr(node)
