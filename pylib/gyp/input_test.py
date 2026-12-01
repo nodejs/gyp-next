@@ -95,5 +95,27 @@ class TestFindCycles(unittest.TestCase):
         )
 
 
+class TestCheckedEval(unittest.TestCase):
+    def test_dicts_lists_and_strings(self):
+        self.assertEqual(
+            {"targets": [{"target_name": "a", "sources": ["a.c", "b.c"]}]},
+            gyp.input.CheckedEval(
+                "{'targets': [{'target_name': 'a', 'sources': ['a.c', 'b.c']}]}"
+            ),
+        )
+
+    def test_repeated_key(self):
+        with self.assertRaisesRegex(gyp.input.GypError, "Key 'a' repeated"):
+            gyp.input.CheckedEval("{'a': '1', 'a': '2'}")
+
+    def test_non_string_key(self):
+        with self.assertRaises(AssertionError):
+            gyp.input.CheckedEval("{1: '1'}")
+
+    def test_non_string_value(self):
+        with self.assertRaisesRegex(TypeError, "Unknown AST node at key path 'a'"):
+            gyp.input.CheckedEval("{'a': 1}")
+
+
 if __name__ == "__main__":
     unittest.main()
