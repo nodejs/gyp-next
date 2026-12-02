@@ -43,7 +43,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           allow-prereleases: true
-      - uses: seanmiddleditch/gha-setup-ninja@3b1f8f94a2f8254bd26914c4ab9474d4f0015f67 # v6
+      - uses: step-security/gha-setup-ninja@3610e4132bf9b12fa2e671bf9bbeea0279eeb456 # v6
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
