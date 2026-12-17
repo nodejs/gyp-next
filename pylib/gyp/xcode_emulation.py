@@ -514,10 +514,15 @@ class XcodeSettings:
         )
 
     def _GetSdkVersionInfoItem(self, sdk, infoitem):
-        # An empty SDKROOT means the default macOS SDK. Name it: `xcrun --sdk ""`
-        # can return the Command Line Tools SDK even when Xcode is selected,
-        # while `xcrun --sdk macosx` follows xcode-select (and still returns
-        # the Command Line Tools SDK on systems that have only those).
+        # xcodebuild requires Xcode and can't run on Command Line Tools-only
+        # systems from 10.7 onward, so ask xcrun, which works with either.
+        # An empty SDKROOT means the default macOS SDK, so name it explicitly:
+        # - Xcode selected: `--sdk macosx` returns Xcode's SDK, while
+        #   `--sdk ""` can return the Command Line Tools SDK instead.
+        # - Command Line Tools only: both return the Command Line Tools SDK
+        #   (/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk).
+        # - No developer tools: /usr/bin/xcrun is only a stub and exits
+        #   non-zero, so this returns None.
         try:
             return GetStdoutQuiet(["xcrun", "--sdk", sdk or "macosx", infoitem])
         except (GypError, OSError):

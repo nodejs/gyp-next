@@ -6,6 +6,7 @@ import sys
 import unittest
 from unittest import mock
 
+from gyp.common import GypError
 from gyp.xcode_emulation import XcodeSettings
 
 
@@ -67,6 +68,20 @@ class TestXcodeSettings(unittest.TestCase):
 
         # Never `--sdk ""`: it can pick the Command Line Tools SDK over Xcode's.
         self.assertEqual(calls, [["xcrun", "--sdk", "macosx", "--show-sdk-path"]])
+
+    def test_SdkPathWithoutDeveloperToolsIsNone(self):
+        target = {"type": "static_library", "configurations": {"Release": {}}}
+        xcode_settings = XcodeSettings(target)
+
+        # Without Xcode or the Command Line Tools, the /usr/bin/xcrun stub
+        # exits non-zero; with no xcrun at all, Popen raises OSError.
+        for error in (GypError("Error 1 running xcrun"), OSError("no xcrun")):
+            with (
+                self.subTest(error=type(error).__name__),
+                mock.patch.dict(XcodeSettings._sdk_path_cache, clear=True),
+                mock.patch("gyp.xcode_emulation.GetStdoutQuiet", side_effect=error),
+            ):
+                self.assertIsNone(xcode_settings._SdkPath("Release"))
 
 
 if __name__ == "__main__":
