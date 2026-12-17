@@ -514,12 +514,12 @@ class XcodeSettings:
         )
 
     def _GetSdkVersionInfoItem(self, sdk, infoitem):
-        # xcodebuild requires Xcode and can't run on Command Line Tools-only
-        # systems from 10.7 onward.
-        # Since the CLT has no SDK paths anyway, returning None is the
-        # most sensible route and should still do the right thing.
+        # An empty SDKROOT means the default macOS SDK. Name it: `xcrun --sdk ""`
+        # can return the Command Line Tools SDK even when Xcode is selected,
+        # while `xcrun --sdk macosx` follows xcode-select (and still returns
+        # the Command Line Tools SDK on systems that have only those).
         try:
-            return GetStdoutQuiet(["xcrun", "--sdk", sdk, infoitem])
+            return GetStdoutQuiet(["xcrun", "--sdk", sdk or "macosx", infoitem])
         except (GypError, OSError):
             pass
 

@@ -4,6 +4,7 @@
 
 import sys
 import unittest
+from unittest import mock
 
 from gyp.xcode_emulation import XcodeSettings
 
@@ -48,6 +49,24 @@ class TestXcodeSettings(unittest.TestCase):
 
         # Do not quote `-arch arm64` with spaces in one string.
         self.assertEqual(ldflags, ["-arch", "arm64", "-LPRODUCT_DIR"])
+
+    def test_SdkPathWithoutSdkrootNamesMacosx(self):
+        target = {"type": "static_library", "configurations": {"Release": {}}}
+        xcode_settings = XcodeSettings(target)
+        calls = []
+
+        def fake_stdout(cmdlist):
+            calls.append(cmdlist)
+            return "/SDKs/MacOSX.sdk"
+
+        with (
+            mock.patch.dict(XcodeSettings._sdk_path_cache, clear=True),
+            mock.patch("gyp.xcode_emulation.GetStdoutQuiet", side_effect=fake_stdout),
+        ):
+            self.assertEqual(xcode_settings._SdkPath("Release"), "/SDKs/MacOSX.sdk")
+
+        # Never `--sdk ""`: it can pick the Command Line Tools SDK over Xcode's.
+        self.assertEqual(calls, [["xcrun", "--sdk", "macosx", "--show-sdk-path"]])
 
 
 if __name__ == "__main__":
