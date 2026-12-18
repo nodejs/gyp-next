@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.1](https://github.com/nodejs/gyp-next/compare/v0.23.0...v0.23.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **xcode_emulation:** name the macosx SDK when SDKROOT is empty ([#377](https://github.com/nodejs/gyp-next/issues/377)) ([8dd23a1](https://github.com/nodejs/gyp-next/commit/8dd23a15af215fb7d40e70d025e951e58f7538fb))
+
 ## [0.23.0](https://github.com/nodejs/gyp-next/compare/v0.22.4...v0.23.0) (2026-12-15)
 
 
